@@ -133,19 +133,28 @@ Boolean masks via :any:`Events.to_array` for use with the ``numpy.ma`` module.
 Inspecting Events
 -----------------
 
-The ``trouve.Events`` class implements ``__getitem__`` which returns an
-:any:`Occurrence` .
+An integer index returns one :any:`Occurrence`. Negative indices count from the end.
 
 .. doctest:: inspection
 
     >>> first_event = example[0]
-    >>> first_event.duration
+    >>> print(first_event.duration)
     2
     >>> x[first_event.slice]
     array([1, 1])
+    >>> print(example[-1].duration)
+    1
 
-``trouve.Events`` is also an iterable through implementation of both ``__iter__`` and
-``__next__``. Every iteration returns an :any:`Occurrence` .
+A slice selects occurrences and returns a new ``Events`` object. It keeps the original
+timeline, so you can transform the selected events independently and still align
+them with the input data.
+
+.. doctest:: inspection
+
+    >>> example[1:].to_array().tolist()
+    [0, 0, 0, 0, 1, 0]
+
+Iterating over ``Events`` yields one :any:`Occurrence` at a time.
 
 .. doctest:: inspection
 

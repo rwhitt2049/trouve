@@ -17,8 +17,8 @@ index value. These values then allow a user to inspect each event in a Pythonic 
 
 .. autoclass:: trouve.events.Occurrence
 
-``trouve.events.Occurrence`` is a ``collections.namedtuple`` that is returned by both
-:any:`Events.__getitem__` and iterating over ``Events``
+``trouve.events.Occurrence`` is a ``collections.namedtuple`` returned when indexing
+``Events`` with an integer or iterating over it. Slicing returns a new ``Events`` object.
 
     Parameters:
         * start (``int``): Index of the start of the occurrence
@@ -35,9 +35,7 @@ index value. These values then allow a user to inspect each event in a Pythonic 
         >>> x = np.array([0, 1, 1, 0, 1, 0])
         >>> example = tr.find_events(x, period=1, name='example')
         >>> first_event = example[0]
-        >>> print(first_event)
-        Occurrence(start=1, stop=2, slice=slice(1, 3, None), duration=2)
-        >>> first_event.start
+        >>> print(first_event.start)
         1
         >>> x[first_event.slice]
         array([1, 1])
