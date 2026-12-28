@@ -3,7 +3,8 @@ import numpy.testing as npt
 import pytest
 
 import trouve
-from trouve.events import Events
+from trouve.events import Events, Occurrence
+from trouve.transformations import offset_events
 
 
 @pytest.fixture
@@ -26,6 +27,38 @@ def test_reference_events(reference_events, reference_array):
     )
 
     assert reference_events == expected
+
+
+@pytest.mark.parametrize("index", [0, 1, -1, -3])
+def test_integer_index_returns_occurrence(reference_events, index):
+    occurrence = reference_events[index]
+    assert isinstance(occurrence, Occurrence)
+    assert occurrence == list(reference_events)[index]
+
+
+@pytest.mark.parametrize(
+    "key", [slice(None), slice(1, 2), slice(1, 1), slice(None, None, -2)]
+)
+def test_slice_selects_events_on_original_timeline(reference_array, key):
+    events = trouve.find_events(reference_array, period=0.5, name="pulses")
+    selected = events[key]
+    expected = list(events)[key]
+
+    assert isinstance(selected, Events)
+    assert selected is not events
+    assert selected.name == events.name
+    assert list(selected) == expected
+    mask = np.zeros_like(reference_array)
+    for occurrence in expected:
+        mask[occurrence.slice] = 1
+    npt.assert_array_equal(selected.to_array(), mask)
+
+
+def test_offsetting_slice_leaves_original_unchanged(reference_events, reference_array):
+    selected = reference_events[:1]
+    offset_events(-1, 1)(selected)
+    assert selected[0].slice == slice(0, 5)
+    npt.assert_array_equal(reference_events.to_array(), reference_array)
 
 
 def test_events_to_array(reference_events, reference_array):

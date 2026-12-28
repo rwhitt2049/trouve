@@ -152,7 +152,10 @@ class Events(object):
             yield occurrence
 
     def __getitem__(self, item):
-        """Get a specific :class:`.Occurrence`
+        """Return one :class:`.Occurrence` or a slice as a new :class:`.Events` object.
+
+        Slices select occurrences without changing their positions in the
+        original time series. Transforming a slice leaves the original unchanged.
 
         Examples:
             >>> import numpy as np
@@ -160,20 +163,29 @@ class Events(object):
             >>> x = np.array([0, 1, 1, 0, 1, 0])
             >>> example = tr.find_events(x, period=1, name="example")
             >>> first_event = example[0]
-            >>> print(first_event)
-            Occurrence(start=1, stop=2, slice=slice(1, 3, None), duration=2)
+            >>> x[first_event.slice].tolist()
+            [1, 1]
+            >>> example[-1:].to_array().tolist()
+            [0, 0, 0, 0, 1, 0]
 
         """
         if isinstance(item, slice):
-            pass
-        else:
-            occurrence = Occurrence(
-                start=self._starts[item],
-                stop=self._stops[item] - 1,
-                slice=slice(self._starts[item], self._stops[item]),
-                duration=(self._stops[item] - self._starts[item]) * self._period,
+            # Transformations such as offset_events update these arrays in place.
+            return Events(
+                starts=self._starts[item].copy(),
+                stops=self._stops[item].copy(),
+                period=self._period,
+                name=self.name,
+                condition_size=self._condition_size,
             )
-            return occurrence
+
+        start, stop = self._starts[item], self._stops[item]
+        return Occurrence(
+            start=start,
+            stop=stop - 1,
+            slice=slice(start, stop),
+            duration=(stop - start) * self._period,
+        )
 
     def __len__(self):
         """Returns the number of events found
